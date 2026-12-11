@@ -127,10 +127,9 @@ for bin in \
   "${PERFEXT_MKHOMEDIR_BIN}" \
   "${PERFEXT_SETHOMEVAR_BIN}" \
   "${PERFEXT_PMIX_HOOK_BIN}" \
-  "${PERFEXT_SQUASHFS_MOUNTS_BIN}"
+  "${PERFEXT_SQUASHFS_MOUNTS_BIN}" \
+  "${PERFEXT_SSH_PRECREATE_HOOK_BIN}"
 do
   [ -x "${bin}" ] || die "missing performance-extensions binary: ${bin}"
   verify_linux_binary_arch "${bin}"
 done
-[ -x "${PERFEXT_SSH_PRECREATE_HOOK_BIN}" ] || die "missing performance-extensions binary: ${PERFEXT_SSH_PRECREATE_HOOK_BIN}"
-verify_linux_binary_arch "${PERFEXT_SSH_PRECREATE_HOOK_BIN}"
