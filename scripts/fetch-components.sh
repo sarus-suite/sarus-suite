@@ -18,7 +18,9 @@ fetch_repo() {
     git clone "${repo}" "${dest}"
   fi
 
-  git -C "${dest}" fetch --tags origin
+  # Cached sources may have been cloned with --single-branch. Fetch all
+  # branches explicitly so switching the requested ref still works.
+  git -C "${dest}" fetch --tags origin '+refs/heads/*:refs/remotes/origin/*'
   if git -C "${dest}" show-ref --verify --quiet "refs/remotes/origin/${ref}"; then
     checkout_ref="refs/remotes/origin/${ref}"
   fi
