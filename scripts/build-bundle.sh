@@ -92,30 +92,18 @@ require_build_environment() {
       ;;
   esac
 
-  if command -v devcontainer >/dev/null 2>&1; then
-    return 0
+  if [ "${PERFEXT_BUILD_MODE}" != devcontainer ]; then
+    printf 'error: the bundled SSH hook requires PERFEXT_BUILD_MODE=devcontainer\n' >&2
+    exit 1
   fi
-
-  if [ "${podman_mode}" = static ] && [ -f /etc/alpine-release ]; then
-    return 0
+  if [ "${TARGET_ARCH}" != "$(normalize_arch)" ]; then
+    printf 'error: the bundled SSH hook requires a native build (TARGET_ARCH=%s, host=%s)\n' "${TARGET_ARCH}" "$(normalize_arch)" >&2
+    exit 1
   fi
-
-  if [ "${podman_mode}" = glibc ]; then
-    cat >&2 <<'EOF'
-error: the default glibc Podman bundle build requires the devcontainer CLI
-with a working Docker or Podman backend.
-
-Use PODMAN_MODE=static only when building natively in the supported Alpine
-build environment.
-EOF
-  else
-    cat >&2 <<'EOF'
-error: the static Podman bundle build requires either:
-  - devcontainer CLI with a working Docker or Podman backend, or
-  - an Alpine build environment
-EOF
-  fi
-  exit 1
+  command -v devcontainer >/dev/null 2>&1 || {
+    printf 'error: the bundle build requires the devcontainer CLI with a working Docker or Podman backend, including for PODMAN_MODE=static\n' >&2
+    exit 1
+  }
 }
 
 tar_supports_flag() {

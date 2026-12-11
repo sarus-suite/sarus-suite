@@ -102,16 +102,33 @@ Build a self-contained bundle with:
 The build fetches upstream components, builds the helpers, assembles the
 runtime tree under `dist/`, verifies it, and creates a compressed tarball.
 The default Podman build is glibc-linked; use `PODMAN_MODE=static` for the
-static fallback in a supported Alpine build environment.
+static Podman fallback.
 
-The build requires `git`, `tar`, `curl` or `wget`, and either the
-`devcontainer` CLI with a Docker/Podman backend or a supported Alpine build
-environment. Build logs are written under `.work/logs/`; set `VERBOSE=1` to
+The build requires `git`, `tar`, `curl` or `wget`, and the
+`devcontainer` CLI with a Docker/Podman backend. Build on the target CPU
+architecture (`amd64` or `arm64`); cross-compilation is not supported by the
+bundled SSH hook. Its build first prepares the embedded OpenSSH assets in a
+glibc devcontainer, then compiles the hook in the musl devcontainer. This
+requires `PERFEXT_BUILD_MODE=devcontainer` even with `PODMAN_MODE=static`.
+Build logs are written under `.work/logs/`; set `VERBOSE=1` to
 stream full output. RPM packaging is available with:
 
 ```sh
 ./scripts/build-rpm.sh
 ```
+
+## SSH precreate hook
+
+The bundle includes `ssh_precreate_hook` and its Podman `precreate`
+configuration. Set the `ssh.authorized_key` annotation to a complete public
+SSH key to enable it for a container. Without that annotation, the hook is
+not selected.
+
+The hook injects its embedded OpenSSH server and the `hpc-dev-sshd` launcher;
+it does not start an SSH server automatically. The container image must
+provide glibc 2.34 or newer, `/bin/sh`, `id`, `mkdir`, and `chmod`.
+See the [upstream SSH hook documentation](https://github.com/sarus-suite/performance-extensions/tree/main/crates/ssh_precreate_hook)
+for connection setup, proxy installation, and annotation options.
 
 ## Runtime requirements
 

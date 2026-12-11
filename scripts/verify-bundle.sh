@@ -126,12 +126,18 @@ verify_static_elf "${RUNTIME_BIN_DIR}/pce_hook"
 verify_static_elf "${RUNTIME_BIN_DIR}/pc_injection_hook"
 verify_static_elf "${RUNTIME_BIN_DIR}/mkhomedir"
 verify_static_elf "${RUNTIME_BIN_DIR}/sethomevar"
+verify_static_elf "${RUNTIME_BIN_DIR}/pmix_hook"
+verify_static_elf "${RUNTIME_BIN_DIR}/squashfs_mounts"
+verify_static_elf "${RUNTIME_BIN_DIR}/ssh_precreate_hook"
 verify_static_elf "${RUNTIME_HOOK_BIN_DIR}/ldcache_hook"
 verify_static_elf "${RUNTIME_HOOK_BIN_DIR}/mps_hook"
 verify_static_elf "${RUNTIME_HOOK_BIN_DIR}/pce_hook"
 verify_static_elf "${RUNTIME_HOOK_BIN_DIR}/pc_injection_hook"
 verify_static_elf "${RUNTIME_HOOK_BIN_DIR}/mkhomedir"
 verify_static_elf "${RUNTIME_HOOK_BIN_DIR}/sethomevar"
+verify_static_elf "${RUNTIME_HOOK_BIN_DIR}/pmix_hook"
+verify_static_elf "${RUNTIME_HOOK_BIN_DIR}/squashfs_mounts"
+verify_static_elf "${RUNTIME_HOOK_BIN_DIR}/ssh_precreate_hook"
 verify_static_elf "${RUNTIME_BIN_DIR}/mksquashfs"
 verify_static_elf "${RUNTIME_BIN_DIR}/rsync"
 verify_static_elf "${RUNTIME_BIN_DIR}/inotifywait"
@@ -223,6 +229,7 @@ grep -Eq '^[[:space:]]*seccomp_profile[[:space:]]*= *".*seccomp\.json"' "${BUNDL
 [ -f "${RUNTIME_CONTAINERS_HOOKS_DIR}/60-sethomevar.json" ]
 [ -f "${RUNTIME_CONTAINERS_HOOKS_DIR}/70-pmix.json" ]
 [ -f "${RUNTIME_CONTAINERS_HOOKS_DIR}/80-squashfs-mounts.json" ]
+[ -f "${RUNTIME_CONTAINERS_HOOKS_DIR}/70-ssh-precreate.json" ]
 [ -f "${RUNTIME_PARALLAX_ETC_DIR}/parallax-mount.conf" ]
 [ -f "${RUNTIME_SARUS_SUITE_ETC_DIR}/90-sarusctl.conf" ]
 [ -f "${BUNDLE_ROOT}/etc/system/containers/containers.conf" ]
