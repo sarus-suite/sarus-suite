@@ -55,6 +55,15 @@ fi
 [ -f "${PERFEXT_SRC_DIR}/${PERFEXT_DEVCONTAINER_CONFIG}" ] || die "performance-extensions devcontainer config not found: ${PERFEXT_SRC_DIR}/${PERFEXT_DEVCONTAINER_CONFIG}"
 target_triple="$(resolve_target_triple)"
 
+PERFEXT_SSH_PRECREATE_BUILD_SCRIPT="${PERFEXT_SRC_DIR}/scripts/build-ssh-precreate-hook.sh"
+[ -f "${PERFEXT_SSH_PRECREATE_BUILD_SCRIPT}" ] || die "performance-extensions ref does not provide ssh_precreate_hook: ${PERFEXT_SSH_PRECREATE_BUILD_SCRIPT}"
+[ "${PERFEXT_BUILD_MODE}" = devcontainer ] || die "ssh_precreate_hook requires PERFEXT_BUILD_MODE=devcontainer"
+[ -x "${PERFEXT_SSH_PRECREATE_BUILD_SCRIPT}" ] || die "ssh_precreate_hook build script is not executable: ${PERFEXT_SSH_PRECREATE_BUILD_SCRIPT}"
+native_target_arch="$(normalize_arch)"
+[ "${TARGET_ARCH}" = "${native_target_arch}" ] || die "ssh_precreate_hook requires a native build: TARGET_ARCH=${TARGET_ARCH}, host=${native_target_arch}"
+log "building ssh_precreate_hook assets and binary"
+"${PERFEXT_SSH_PRECREATE_BUILD_SCRIPT}"
+
 build_cmd=$(cat <<BUILD
 set -euo pipefail
 mkdir -p dist
@@ -67,6 +76,7 @@ cp -f "target/${target_triple}/release/mkhomedir" dist/mkhomedir
 cp -f "target/${target_triple}/release/sethomevar" dist/sethomevar
 cp -f "target/${target_triple}/release/pmix_hook" dist/pmix_hook
 cp -f "target/${target_triple}/release/squashfs_mounts" dist/squashfs_mounts
+cp -f "target/${target_triple}/release/ssh_precreate_hook" dist/ssh_precreate_hook
 BUILD
 )
 
@@ -107,6 +117,7 @@ install -Dm0755 "${PERFEXT_SRC_DIR}/dist/mkhomedir" "${PERFEXT_MKHOMEDIR_BIN}"
 install -Dm0755 "${PERFEXT_SRC_DIR}/dist/sethomevar" "${PERFEXT_SETHOMEVAR_BIN}"
 install -Dm0755 "${PERFEXT_SRC_DIR}/dist/pmix_hook" "${PERFEXT_PMIX_HOOK_BIN}"
 install -Dm0755 "${PERFEXT_SRC_DIR}/dist/squashfs_mounts" "${PERFEXT_SQUASHFS_MOUNTS_BIN}"
+install -Dm0755 "${PERFEXT_SRC_DIR}/dist/ssh_precreate_hook" "${PERFEXT_SSH_PRECREATE_HOOK_BIN}"
 
 for bin in \
   "${PERFEXT_LDCACHE_HOOK_BIN}" \
@@ -116,7 +127,8 @@ for bin in \
   "${PERFEXT_MKHOMEDIR_BIN}" \
   "${PERFEXT_SETHOMEVAR_BIN}" \
   "${PERFEXT_PMIX_HOOK_BIN}" \
-  "${PERFEXT_SQUASHFS_MOUNTS_BIN}"
+  "${PERFEXT_SQUASHFS_MOUNTS_BIN}" \
+  "${PERFEXT_SSH_PRECREATE_HOOK_BIN}"
 do
   [ -x "${bin}" ] || die "missing performance-extensions binary: ${bin}"
   verify_linux_binary_arch "${bin}"
